@@ -44,7 +44,7 @@ For frontend development, run the backend on 8765 and run `npm.cmd --prefix fron
 
 The backend constraints record the versions tested together. Update the affected pins in `backend/pyproject.toml`, resolve them in an empty Windows virtual environment, and compare the installed versions with `backend/requirements.lock` before updating that file. Recheck platform compatibility when updating media tools.
 
-The prototype supports separate MP4 exports and audio activity recommendations. Visual analysis, progressive recommendations, and combined exports remain planned. The 60-second platform feasibility and broader transport gates are open. See [the development plan](DEVELOPMENT_PLAN.md), [the dated progress log](CURRENT_PROGRESS.md), and [contribution guidance](CONTRIBUTING.md).
+The prototype supports separate MP4 exports and audio activity recommendations. Visual analysis, progressive recommendations, and combined exports remain planned. The 60-second platform feasibility and broader transport gates remain open. See [contribution guidance](CONTRIBUTING.md).
 
 ## License
 
