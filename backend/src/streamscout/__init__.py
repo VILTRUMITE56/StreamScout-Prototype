@@ -1,0 +1,1 @@
+"""StreamScout local application."""

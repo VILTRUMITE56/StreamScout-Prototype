@@ -1,0 +1,36 @@
+name: Windows checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - run: uv python install 3.12.16
+      - run: uv venv --python 3.12.16 .venv
+      - run: uv pip install --python .venv/Scripts/python.exe -c backend/requirements.lock -e "backend[dev]"
+      - name: Install FFmpeg for synthetic export tests
+        run: |
+          choco install ffmpeg --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ffmpegPackage = Join-Path $env:ChocolateyInstall 'lib/ffmpeg/tools'
+          New-Item -ItemType Directory -Force .tools/bin | Out-Null
+          foreach ($name in @('ffmpeg.exe', 'ffprobe.exe')) {
+            $binary = Get-ChildItem -LiteralPath $ffmpegPackage -Filter $name -File -Recurse | Select-Object -First 1
+            if (-not $binary) { throw "Missing $name in the installed FFmpeg package" }
+            Copy-Item -LiteralPath $binary.FullName -Destination .tools/bin
+          }
+          ./.tools/bin/ffmpeg.exe -version
+      - run: ./.venv/Scripts/python.exe -m ruff check backend
+      - run: ./.venv/Scripts/python.exe -m pytest backend/tests
+      - run: npm.cmd --prefix frontend ci
+      - run: npm.cmd --prefix frontend run build

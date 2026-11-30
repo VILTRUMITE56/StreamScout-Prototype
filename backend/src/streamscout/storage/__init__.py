@@ -1,0 +1,1 @@
+"""Owned temporary storage."""
